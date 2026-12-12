@@ -27,8 +27,8 @@ export type Values = typeof defaults;
 export type FieldKey = keyof Values;
 export type ContactRecord = { id:string; date:string; time:string; channel:string; result:string; reached:string; notes:string; duration:string };
 export type PromiseRecord = {id:string; amount:string; date:string; registered:string; status:string; notes:string};
-export type CpfCase = { values:Values; dimensions:number[]; matches:number[]; weights:number[]; scores:number[]; checks:boolean[]; steps:boolean[]; sources:{enabled:boolean; records:number; quality:number}[]; contacts:ContactRecord[]; promises:PromiseRecord[]; cycle:number };
-export function freshCase():CpfCase { return { values:{...defaults}, dimensions:[72,58,83,29,40,91,76], matches:[88,72,61,24,84,21,30,18], weights:[20,20,20,15,15,10], scores:[92,86,95,80,89,87], checks:[true,true,true,true,true,true,false], steps:[false,false,false,false,false,false], sources:[11820,8914,6482,4375,2936,1115,0].map((records,i)=>({enabled:true,records,quality:[98.9,98.6,98.7,98.1,97.8,97.9,98.8][i]??98})), contacts:[], promises:[], cycle:1 }; }
+export type CpfCase = { presentation?: Record<number,Record<string,string>>; values:Values; dimensions:number[]; matches:number[]; weights:number[]; scores:number[]; checks:boolean[]; steps:boolean[]; sources:{enabled:boolean; records:number; quality:number}[]; contacts:ContactRecord[]; promises:PromiseRecord[]; cycle:number };
+export function freshCase():CpfCase { return { values:{...Object.fromEntries(Object.keys(defaults).map(k=>[k,''])) as Values,executionStatus:'لم يبدأ',modelStatus:'لم يُحدّث'}, dimensions:Array(7).fill(0),matches:Array(8).fill(0),weights:[20,20,20,15,15,10],scores:Array(6).fill(0),checks:Array(7).fill(false),steps:Array(6).fill(false),sources:sourceNames.map(()=>({enabled:false,records:0,quality:0})),contacts:[],promises:[],cycle:1,presentation:{} }; }
 export const num = (s:string|number) => Number.isFinite(Number(s)) ? Number(s) : 0;
 export const clamp = (n:number,min=0,max=100) => Math.min(max,Math.max(min,n));
 export const money = (s:string|number) => new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(num(s));
