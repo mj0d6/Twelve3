@@ -1,0 +1,39 @@
+name: Recover original CPF video for iPhone
+on:
+  push:
+    paths:
+      - .github/workflows/recover-cpf-video.yml
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch original video from Lovable
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 180 -o /tmp/cpf-original.mp4 'https://twelve3.lovable.app/__l5e/assets-v1/cf537e25-cf7e-41ac-858b-d7481a07f314/cpf-v2-interactive-demo-1080p.mp4'
+          test "$(stat -c%s /tmp/cpf-original.mp4)" -eq 20328704
+          file /tmp/cpf-original.mp4
+          ffprobe -hide_banner -v error -show_entries format=duration,format_name -of json /tmp/cpf-original.mp4
+      - name: Convert to iPhone-compatible MP4
+        run: |
+          mkdir -p public/videos
+          ffmpeg -hide_banner -y -i /tmp/cpf-original.mp4 -map 0:v:0 -map 0:a? -c:v libx264 -pix_fmt yuv420p -profile:v high -level 4.1 -crf 21 -preset medium -c:a aac -b:a 160k -movflags +faststart public/videos/cpf-v2-iphone.mp4
+          test -s public/videos/cpf-v2-iphone.mp4
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 public/videos/cpf-v2-iphone.mp4
+      - name: Commit compatible video into public site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/videos/cpf-v2-iphone.mp4
+          git commit -m "Add iPhone-compatible CPF demo video" || exit 0
+          git push origin HEAD:main
+      - name: Provide download artifact as a backup
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpf-v2-iphone
+          path: public/videos/cpf-v2-iphone.mp4
+          if-no-files-found: ignore
