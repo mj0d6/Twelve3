@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=1440" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ريفانس المالية | CPF V2.0" },
       { name: "description", content: "منصة إدارة دورة التحصيل وتحليل شخصيات العملاء" },
       { name: "author", content: "Lovable" },
@@ -123,6 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => { const fit = () => document.documentElement.style.setProperty("--desktop-scale", String(Math.min(1, window.innerWidth / 1440))); fit(); window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, []);
   const { queryClient } = Route.useRouteContext();
 
   return (
